@@ -25,12 +25,10 @@ if (menuButton && nav) {
     nav.classList.contains('open') ? closeMenu() : openMenu();
   });
 
-  // Close when a nav link is clicked
   nav.addEventListener('click', event => {
     if (event.target.closest('a')) closeMenu();
   });
 
-  // Close when clicking outside nav and menu button
   document.addEventListener('click', event => {
     if (
       nav.classList.contains('open') &&
@@ -41,7 +39,6 @@ if (menuButton && nav) {
     }
   });
 
-  // Close on Escape
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && nav.classList.contains('open')) {
       closeMenu();
@@ -49,7 +46,6 @@ if (menuButton && nav) {
     }
   });
 
-  // Close menu if viewport grows past mobile breakpoint
   window.addEventListener('resize', () => {
     if (window.innerWidth > 850) closeMenu();
   });
@@ -111,4 +107,60 @@ if ('IntersectionObserver' in window && header) {
     { rootMargin: '0px 0px -100% 0px' }
   );
   scrollWatcher.observe(sentinel);
+}
+
+// ── Certificate viewer modal ────────────────────────────────
+const certModal      = document.getElementById('cert-modal');
+const certModalImg   = document.getElementById('cert-modal-img');
+const certModalTitle = document.getElementById('cert-modal-title');
+const certModalMeta  = document.getElementById('cert-modal-meta');
+const certCloseBtn   = document.getElementById('cert-modal-close');
+let lastCertTrigger  = null;
+
+function openCertModal(trigger) {
+  if (!certModal || !certModalImg) return;
+  lastCertTrigger = trigger;
+  certModalImg.src = trigger.dataset.certSrc || '';
+  certModalImg.alt = trigger.dataset.certTitle || 'Certificate preview';
+  certModalTitle.textContent = trigger.dataset.certTitle || 'Certificate';
+  certModalMeta.textContent  = trigger.dataset.certMeta || '';
+
+  certModal.hidden = false;
+  document.body.style.overflow = 'hidden';
+  certCloseBtn.focus();
+}
+
+function closeCertModal() {
+  if (!certModal || certModal.hidden) return;
+  certModal.hidden = true;
+  certModalImg.src = '';
+  document.body.style.overflow = '';
+  if (lastCertTrigger) {
+    lastCertTrigger.focus();
+    lastCertTrigger = null;
+  }
+}
+
+if (certModal) {
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-cert-src]');
+    if (trigger) {
+      openCertModal(trigger);
+      return;
+    }
+    if (event.target.closest('[data-cert-close]') || event.target === certCloseBtn) {
+      closeCertModal();
+    }
+  });
+
+  document.addEventListener('keydown', event => {
+    if (certModal.hidden) return;
+    if (event.key === 'Escape') {
+      closeCertModal();
+    } else if (event.key === 'Tab') {
+      // Only interactive element in modal is the close button
+      event.preventDefault();
+      certCloseBtn.focus();
+    }
+  });
 }
